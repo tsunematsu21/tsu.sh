@@ -1,9 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "security:minimumReleaseAgeNpm"
-  ],
+  "extends": ["config:recommended", "security:minimumReleaseAgeNpm"],
   "rebaseWhen": "behind-base-branch",
   "separateMinorPatch": true,
   "automerge": false,
@@ -11,9 +8,7 @@
   "platformAutomerge": true,
   "packageRules": [
     {
-      "matchUpdateTypes": [
-        "patch"
-      ],
+      "matchUpdateTypes": ["patch"],
       "matchCurrentVersion": "!/^0\\./",
       "automerge": true
     }
