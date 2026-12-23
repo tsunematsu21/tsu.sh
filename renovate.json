@@ -8,7 +8,7 @@
   "platformAutomerge": true,
   "packageRules": [
     {
-      "matchUpdateTypes": ["patch"],
+      "matchUpdateTypes": ["patch", "minor"],
       "matchCurrentVersion": "!/^0\\./",
       "automerge": true
     }
