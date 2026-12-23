@@ -1,0 +1,47 @@
+name: Dependabot auto-merge
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  automerge:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Do not check out or execute PR code in this privileged workflow.
+      - name: Fetch verified Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Enable auto-merge for stable patch updates
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          # Fail closed for missing metadata, mixed update types and pre-1.0 versions.
+          if ! jq -e '
+            type == "array" and length > 0 and all(.[];
+              .updateType == "version-update:semver-patch" and
+              (.prevVersion | type == "string" and test("^[1-9][0-9]*\\.[0-9]+\\.[0-9]+$")) and
+              (.newVersion | type == "string" and test("^[1-9][0-9]*\\.[0-9]+\\.[0-9]+$")) and
+              (.maintainerChanges != true)
+            )
+          ' <<< "$DEPENDENCIES" > /dev/null; then
+            echo "Not an eligible patch-only update; leaving for review."
+            exit 0
+          fi
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --auto --merge --match-head-commit "$PR_HEAD_SHA"
