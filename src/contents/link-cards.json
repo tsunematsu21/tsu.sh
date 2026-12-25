@@ -1,0 +1,44 @@
+{
+  "https://astro.build/": {
+    "title": "Astro",
+    "description": "Astro builds fast content sites, powerful web applications, dynamic server APIs, and everything in-between.",
+    "favicon": "https://astro.build/favicon.svg",
+    "image": "https://astro.build/og/astro.jpg"
+  },
+  "https://docs.astro.build/ja/guides/content-collections/": {
+    "title": "Content collections",
+    "description": "Manage your content with type safety.",
+    "favicon": "https://docs.astro.build/favicon.svg",
+    "image": "https://docs.astro.build/open-graph/en/guides/content-collections.webp"
+  },
+  "https://github.com/tsunematsu21/dotfiles": {
+    "title": "GitHub - tsunematsu21/dotfiles: 🧑‍💻 My macOS dotfiles",
+    "description": "🧑‍💻 My macOS dotfiles. Contribute to tsunematsu21/dotfiles development by creating an account on GitHub.",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "image": "https://opengraph.githubassets.com/7c9fb3ea65feff5ffd1f5c6999e3f74618ecacff3266c77d9a72c0227ab4e0fb/tsunematsu21/dotfiles"
+  },
+  "https://github.com/tsunematsu21/dotfiles/tree/main/config/nvim": {
+    "title": "dotfiles/config/nvim at main · tsunematsu21/dotfiles",
+    "description": "🧑‍💻 My macOS dotfiles. Contribute to tsunematsu21/dotfiles development by creating an account on GitHub.",
+    "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+    "image": "https://opengraph.githubassets.com/7c9fb3ea65feff5ffd1f5c6999e3f74618ecacff3266c77d9a72c0227ab4e0fb/tsunematsu21/dotfiles"
+  },
+  "https://tailwindcss.com/": {
+    "title": "Tailwind CSS - Rapidly build modern websites without ever leaving your HTML.",
+    "description": "Tailwind CSS is a utility-first CSS framework for rapidly building modern websites without ever leaving your HTML.",
+    "favicon": "https://tailwindcss.com/favicons/favicon.ico?v=4",
+    "image": "https://tailwindcss.com/opengraph-image.jpg?opengraph-image.0jwfhnd690..4.jpg"
+  },
+  "https://tunaformac.com/": {
+    "title": "Tuna",
+    "description": "Sleek, fast and native launcher for macOS. No subscription. No cloud required. Native Swift from the ground up, private by default.",
+    "favicon": "https://tunaformac.com/favicon.ico",
+    "image": "https://tunaformac.com/og.png"
+  },
+  "https://www.cloudflare.com/ja-jp/developer-platform/products/pages/": {
+    "title": "フル スタックアプリケーション",
+    "description": "Cloudflare Pagesをは、フロントエンドエンジニア向けフルスタックアプリケーションで、コードを簡単にデプロイできます。試してみませんか？",
+    "favicon": "https://www.cloudflare.com/favicon.ico",
+    "image": "https://www.cloudflare.com/_emdash/api/media/file/01M765PZXF8D2Q29BTW7RMZ7BV.png"
+  }
+}

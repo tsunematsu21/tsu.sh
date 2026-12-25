@@ -1,82 +1,26 @@
-import openGraphScraper from "open-graph-scraper";
+import { createHash } from "node:crypto";
 import { defineMdastPlugin } from "satteri";
-import { getExternalUrl } from "./url";
+import cache from "../contents/link-cards.json" with { type: "json" };
+import { getLinkCardUrl } from "./link-card-url";
+import type { LinkMetadata } from "./link-metadata";
 
 const LINK_CARD_CLASS = "link-card";
-const USER_AGENT =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/127.0.0.0 Safari/537.36";
+const metadataCache: Record<string, LinkMetadata> = cache;
+const warnedUrls = new Set<string>();
 
-interface LinkMetadata {
-  description?: string;
-  favicon: string;
-  image?: string;
-  title: string;
-}
-
-const metadataCache = new Map<string, Promise<LinkMetadata | undefined>>();
+const htmlEntities: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
 
 const escapeHtml = (value: string) =>
   value.replace(
     /[&<>"']/g,
-    (character) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[character] ?? character,
+    (character) => htmlEntities[character] ?? character,
   );
-
-const normalizeUrl = (value: string | undefined, baseUrl: URL) => {
-  if (!value) {
-    return;
-  }
-
-  try {
-    return new URL(value, baseUrl).href;
-  } catch {
-    return;
-  }
-};
-
-const fetchLinkMetadata = async (url: URL) => {
-  const cached = metadataCache.get(url.href);
-
-  if (cached) {
-    return cached;
-  }
-
-  const request = (async () => {
-    try {
-      const { error, result } = await openGraphScraper({
-        url: url.href,
-        timeout: 5,
-        fetchOptions: {
-          headers: { "user-agent": USER_AGENT },
-        },
-      });
-
-      if (error) {
-        return;
-      }
-
-      return {
-        title: result.ogTitle ?? url.hostname,
-        description: result.ogDescription,
-        favicon:
-          normalizeUrl(result.favicon, url) ??
-          `https://www.google.com/s2/favicons?domain=${url.hostname}`,
-        image: normalizeUrl(result.ogImage?.[0]?.url, url),
-      } satisfies LinkMetadata;
-    } catch {
-      return;
-    }
-  })();
-
-  metadataCache.set(url.href, request);
-  return request;
-};
 
 const renderLinkCard = (url: URL, metadata: LinkMetadata) => {
   const href = escapeHtml(url.href);
@@ -91,35 +35,46 @@ const renderLinkCard = (url: URL, metadata: LinkMetadata) => {
     ? "link-card__main"
     : "link-card__main link-card__main--full";
 
-  return `<div class="link-card__container"><a href="${href}" target="_blank" rel="noopener noreferrer" class="${LINK_CARD_CLASS}"><div class="${mainClass}"><div class="link-card__content"><div class="link-card__title">${title}</div>${description}</div><div class="link-card__meta"><img src="${escapeHtml(metadata.favicon)}" class="link-card__favicon" width="14" height="14" alt=""><span class="link-card__url">${escapeHtml(url.hostname)}</span></div></div>${image}</a></div>`;
+  return [
+    '<div class="link-card__container">',
+    `<a href="${href}" target="_blank" rel="noopener noreferrer" class="${LINK_CARD_CLASS}">`,
+    `<div class="${mainClass}">`,
+    '<div class="link-card__content">',
+    `<div class="link-card__title">${title}</div>`,
+    description,
+    "</div>",
+    '<div class="link-card__meta">',
+    `<img src="${escapeHtml(metadata.favicon)}" class="link-card__favicon" width="14" height="14" alt="">`,
+    `<span class="link-card__url">${escapeHtml(url.hostname)}</span>`,
+    "</div>",
+    "</div>",
+    image,
+    "</a>",
+    "</div>",
+  ].join("");
 };
 
 export const linkCards = defineMdastPlugin({
-  name: "link-cards",
-  async paragraph(node, ctx) {
-    const parent = ctx.parent(node);
-    const [link] = node.children;
-
-    if (
-      parent?.type !== "root" ||
-      node.children.length !== 1 ||
-      link?.type !== "link" ||
-      link.children.length !== 1 ||
-      link.children[0]?.type !== "text" ||
-      link.children[0].value !== link.url
-    ) {
+  // Include the cache contents in Astro's config digest so unchanged posts re-render after a refresh.
+  name: `link-cards-${createHash("sha256").update(JSON.stringify(cache)).digest("hex")}`,
+  paragraph(node, ctx) {
+    if (ctx.parent(node)?.type !== "root") {
       return;
     }
 
-    const url = getExternalUrl(link.url);
-
+    const url = getLinkCardUrl(node);
     if (!url) {
       return;
     }
 
-    const metadata = await fetchLinkMetadata(url);
-
+    const metadata = metadataCache[url.href];
     if (!metadata) {
+      if (!warnedUrls.has(url.href)) {
+        warnedUrls.add(url.href);
+        console.warn(
+          `Missing link card metadata: ${url.href}. Run pnpm ogp:sync.`,
+        );
+      }
       return;
     }
 
