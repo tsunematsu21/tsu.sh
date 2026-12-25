@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "ogp:sync": "node scripts/update-link-cards.ts",
+    "ogp:refresh": "node scripts/update-link-cards.ts --refresh",
     "preview": "astro preview",
     "check": "biome check .",
     "check:fix": "biome check --write"
